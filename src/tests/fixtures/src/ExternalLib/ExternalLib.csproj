@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <Deterministic>true</Deterministic>
+    <Version>1.2.3.4</Version>
+    <!-- Strong-name signing -> AssemblyRef avec PublicKeyToken côté Kitchensink -->
+    <SignAssembly>true</SignAssembly>
+    <AssemblyOriginatorKeyFile>../ExternalLib.snk</AssemblyOriginatorKeyFile>
+  </PropertyGroup>
+</Project>
