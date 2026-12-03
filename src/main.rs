@@ -6,10 +6,16 @@
 /*   By: tsignori@student.42perpignan.fr            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 21:43:42 by tsignori          #+#    #+#             */
-/*   Updated: 2026/12/03 00:25:31 by tsignori         ###   ########.fr       */
+/*   Updated: 2026/12/03 21:23:31 by tsignori         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
+mod core;
+
+use core::{
+    reader,
+    part
+};
 use std::{
     fs,
     env::args,
@@ -38,14 +44,6 @@ fn main() {
     println!("-------------------");
 }
 
-fn read_u32(buffer: &[u8], offset: usize) -> Option<u32> {
-    Some(u32::from_le_bytes(buffer.get(offset..offset + 4)?.try_into().ok()?))
-}
-
-fn read_u16(buffer: &[u8], offset: usize) -> Option<u16> {
-    Some(u16::from_le_bytes(buffer.get(offset..offset + 2)?.try_into().ok()?))
-}
-
 struct PeFile {
     e_lfanew: usize,
     file_header: usize,
@@ -60,7 +58,7 @@ struct PeFile {
 
 impl PeFile {
     fn  parse(bytes: &[u8]) -> Option<PeFile> {
-        let e_lfanew = read_u32(bytes, 0x3C)?  as usize;
+        let e_lfanew = reader::read_u32(bytes, 0x3C)?  as usize;
         if !PeFile::is_valid_format(e_lfanew, bytes) {
             return None;
         }
@@ -68,13 +66,13 @@ impl PeFile {
         Some(PeFile {
             e_lfanew,
             file_header,
-            machine: read_u16(bytes, file_header)?,
-            num_sec: read_u16(bytes,  file_header + 2)?,
-            t_datastamp: read_u32(bytes, file_header + 4)?,
-            ptr_to_sym: read_u32(bytes, file_header + 8)?,
-            num_syms: read_u32(bytes, file_header + 12)?,
-            optheader_size: read_u16(bytes, file_header + 16)?,
-            characteristics: read_u16(bytes, file_header + 18)?,
+            machine: reader::read_u16(bytes, file_header)?,
+            num_sec: reader::read_u16(bytes,  file_header + 2)?,
+            t_datastamp: reader::read_u32(bytes, file_header + 4)?,
+            ptr_to_sym: reader::read_u32(bytes, file_header + 8)?,
+            num_syms: reader::read_u32(bytes, file_header + 12)?,
+            optheader_size: reader::read_u16(bytes, file_header + 16)?,
+            characteristics: reader::read_u16(bytes, file_header + 18)?,
         })
     }
 
