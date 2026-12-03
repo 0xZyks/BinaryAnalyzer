@@ -6,16 +6,26 @@
 /*   By: tsignori@student.42perpignan.fr            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 21:43:42 by tsignori          #+#    #+#             */
-/*   Updated: 2026/12/03 21:23:31 by tsignori         ###   ########.fr       */
+/*   Updated: 2026/12/03 23:15:24 by tsignori         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 mod core;
+mod pe;
 
 use core::{
     reader,
-    part
+    part::{
+        parse_part,
+    }
 };
+
+use pe::{
+    layouts::{
+        dos_header,
+    },
+};
+
 use std::{
     fs,
     env::args,
@@ -32,18 +42,24 @@ fn main() {
         eprintln!("Missing binary, try with putting file path <cargo run -- file_path>");
         exit(1);
     }
-    let b_path = Path::new(&args[1]);
-    let f_name = b_path.file_name().and_then(|n| n.to_str()).unwrap_or("unknown");
 
+    let b_path = Path::new(&args[1]);
     let bytes = fs::read(b_path).expect("Can't read provided file");
 
+    let dos = parse_part(&bytes, 0, "DOS Header", dos_header::LAYOUT).expect("DOS Header illisible");
+
+    let e_lfanew = dos.get_usize(dos_header::E_LFANEW).expect("e_lfanew is missing");
+    println!("e_lfanew: {:#X}", e_lfanew);
+
     println!("-------------------");
-    println!("File name: {} - Len: {}", f_name, bytes.len());
-    let pe = PeFile::parse(&bytes).expect("Not a PE File");
-    pe.display();
+    for (name, value) in &dos.fields {
+        println!("{:<12} {:?}", name, value);
+    }
     println!("-------------------");
 }
 
+/*
+#[warn(dead_code)]
 struct PeFile {
     e_lfanew: usize,
     file_header: usize,
@@ -56,6 +72,7 @@ struct PeFile {
     characteristics: u16,
 }
 
+#[warn(dead_code)]
 impl PeFile {
     fn  parse(bytes: &[u8]) -> Option<PeFile> {
         let e_lfanew = reader::read_u32(bytes, 0x3C)?  as usize;
@@ -99,3 +116,4 @@ impl PeFile {
             && bytes.get(e_lfanew..end).is_some_and(|sig| sig == b"PE\0\0")
     }
 }
+*/
