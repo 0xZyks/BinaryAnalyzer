@@ -1,0 +1,21 @@
+<Project>
+  <!--
+    Nom du fichier produit : <Assembly>.<variante>.<archi>.<ext>
+      ex. Kitchensink.release.x64.dll, IlOnly.debug.x86.dll, Legacy.release.anycpu.exe
+    <variante> = configuration en minuscules, ou -p:FixtureVariant=xxx (ex. "embedded").
+    Seul le nom de FICHIER change : AssemblyName (et donc les métadonnées, AssemblyRef...)
+    reste identique entre archis.
+    Les dépendances (ExternalLib) gardent leur nom (FixtureKeepFileName=true) : le runtime
+    et la résolution des ProjectReference retrouvent une assembly par son nom de fichier.
+    build.sh les renomme lors de la copie dans bin/.
+  -->
+  <PropertyGroup>
+    <FixtureVariant Condition="'$(FixtureVariant)' == ''">$(Configuration.ToLowerInvariant())</FixtureVariant>
+    <FixtureArch>$(PlatformTarget.ToLowerInvariant())</FixtureArch>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(FixtureKeepFileName)' != 'true'">
+    <TargetName>$(AssemblyName).$(FixtureVariant).$(FixtureArch)</TargetName>
+    <ProjectDepsFileName>$(TargetName).deps.json</ProjectDepsFileName>
+    <ProjectRuntimeConfigFileName>$(TargetName).runtimeconfig.json</ProjectRuntimeConfigFileName>
+  </PropertyGroup>
+</Project>

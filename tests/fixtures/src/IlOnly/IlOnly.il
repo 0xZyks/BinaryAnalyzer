@@ -1,6 +1,6 @@
 // Fixture IL pur : couvre ce que C# ne sait pas (ou rarement) émettre.
-// Assemblé avec Mono ilasm -> référence mscorlib (style .NET Framework).
-// NB: Mono ilasm ignore .permissionset ; DeclSecurity est couvert par Legacy.exe.
+// Assemblé avec ilasm (IlOnly.ilproj) -> référence mscorlib (style .NET Framework).
+// NB: DeclSecurity est couvert par Legacy.exe.
 
 .assembly extern mscorlib { .publickeytoken = (B7 7A 5C 56 19 34 E0 89) .ver 4:0:0:0 }
 

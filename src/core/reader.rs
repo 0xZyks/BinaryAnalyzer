@@ -1,6 +1,6 @@
 
 pub fn read_u8(buffer: &[u8], offset: usize) -> Option<u8> {
-    Some(u8::from_le_bytes(buffer.get(offset..offset + 1)?.try_into().ok()?))
+    buffer.get(offset).copied()
 }
 
 pub fn read_u16(buffer: &[u8], offset: usize) -> Option<u16> {
@@ -12,5 +12,5 @@ pub fn read_u32(buffer: &[u8], offset: usize) -> Option<u32> {
 }
 
 pub fn read_u64(buffer: &[u8], offset: usize) -> Option<u64> {
-    Some(u64::from_le_bytes(buffer.get(offset..offset + 1)?.try_into().ok()?))
+    Some(u64::from_le_bytes(buffer.get(offset..offset + 8)?.try_into().ok()?))
 }

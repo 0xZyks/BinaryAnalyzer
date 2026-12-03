@@ -1,4 +1,4 @@
-// Fixture "style .NET Framework" : compilé avec le csc de Mono contre mscorlib 4.x.
+// Fixture "style .NET Framework" : compilé contre mscorlib 4.x (Legacy.csproj, net48).
 // Couvre DeclSecurity (permission sets binaires), mscorlib comme corlib, Win32 resources, etc.
 using System;
 using System.Reflection;

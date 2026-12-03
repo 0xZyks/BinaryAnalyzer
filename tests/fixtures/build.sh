@@ -1,36 +1,57 @@
 #!/usr/bin/env bash
 # Régénère le corpus de binaires .NET de test dans tests/fixtures/bin/.
-# Prérequis : .NET SDK 8+ (dotnet) et Mono (ilasm, csc) pour IlOnly/Legacy.
+# Prérequis : .NET SDK 8+ uniquement (ilasm et les reference assemblies net48 viennent de NuGet).
+#
+# Usage : ./build.sh                 -> anycpu + x64 + x86
+#         ./build.sh x64             -> seulement x64
+#         ./build.sh anycpu x86
+#
+# Noms produits : <Assembly>.<variante>.<archi>.<ext>   (cf. Directory.Build.targets)
+#   ex. Kitchensink.release.x64.dll, Kitchensink.embedded.x86.dll, Legacy.debug.anycpu.exe
 set -euo pipefail
 cd "$(dirname "$0")"
 OUT="$PWD/bin"
-rm -rf "$OUT" && mkdir -p "$OUT"
+PLATFORMS=("$@")
+[ ${#PLATFORMS[@]} -eq 0 ] && PLATFORMS=(anycpu x64 x86)
 
-build_cs() { # $1=config $2=suffix $3..=extra args
-  local cfg=$1 suffix=$2; shift 2
-  dotnet build src/Kitchensink/Kitchensink.csproj -c "$cfg" -nologo -v q \
-    -o "$OUT/.tmp" "$@" >/dev/null
-  cp "$OUT/.tmp/Kitchensink.dll" "$OUT/Kitchensink.$suffix.dll"
-  [ -f "$OUT/.tmp/Kitchensink.pdb" ] && cp "$OUT/.tmp/Kitchensink.pdb" "$OUT/Kitchensink.$suffix.pdb"
-  cp "$OUT/.tmp/Kitchensink.runtimeconfig.json" "$OUT/Kitchensink.$suffix.runtimeconfig.json"
-  cp -n "$OUT/.tmp/ExternalLib.dll" "$OUT/ExternalLib.dll" 2>/dev/null || true
-  rm -rf "$OUT/.tmp" src/Kitchensink/obj src/ExternalLib/obj
+# Copie les binaires d'un build dans bin/ (ExternalLib garde son nom au build -> renommé ici)
+collect() { # $1=variante $2=archi
+  find src -path '*/bin/*' -type f \( -name '*.dll' -o -name '*.exe' -o -name '*.pdb' \
+       -o -name '*.runtimeconfig.json' \) ! -name 'ExternalLib.*' -exec cp {} "$OUT/" \;
+  local e; e=$(find src/ExternalLib/bin -name ExternalLib.dll | head -1)
+  [ -n "$e" ] && cp "$e" "$OUT/ExternalLib.$1.$2.dll" && cp "${e%.dll}.pdb" "$OUT/ExternalLib.$1.$2.pdb"
+  rm -rf src/*/bin src/*/obj
 }
 
-echo "[1/4] Kitchensink Release (AnyCPU, PE32, PDB portable séparé)"
-build_cs Release release
-echo "[2/4] Kitchensink Debug (IL non optimisé, nops, locals nommés)"
-build_cs Debug debug
-echo "      Kitchensink Release x64 (PE32+) avec PDB embarqué"
-build_cs Release x64 -p:PlatformTarget=x64 -p:DebugType=embedded
-
-echo "[3/4] IlOnly.dll (Mono ilasm)"
-ilasm /dll /quiet /output:"$OUT/IlOnly.dll" src/IlOnly/IlOnly.il >/dev/null
-
-echo "[4/4] Legacy.exe (Mono csc, mscorlib / .NET Framework)"
-csc -nologo -nowarn:618 -target:exe -debug:portable -out:"$OUT/Legacy.exe" src/Legacy/Legacy.cs >/dev/null
-
+mkdir -p "$OUT"
 rm -rf src/*/bin src/*/obj
-echo "Smoke test:" && dotnet "$OUT/Kitchensink.release.dll" | tail -1
-(cd "$OUT" && shasum -a 256 *.dll *.exe *.pdb > SHA256SUMS)
+for arg in "${PLATFORMS[@]}"; do
+  case "${arg,,}" in
+    anycpu|any) plat=AnyCPU; slnplat="Any CPU"; arch=anycpu ;;
+    x64)        plat=x64;    slnplat=x64;       arch=x64 ;;
+    x86)        plat=x86;    slnplat=x86;       arch=x86 ;;
+    *) echo "Plateforme inconnue : $arg (anycpu|x64|x86)" >&2; exit 1 ;;
+  esac
+  rm -f "$OUT"/*."$arch".*
+
+  for cfg in Release Debug; do
+    echo "[$arch] $cfg"
+    dotnet build Fixtures.sln -c "$cfg" -p:Platform="$slnplat" -nologo -v q >/dev/null
+    collect "${cfg,,}" "$arch"
+  done
+
+  echo "[$arch] Release, PDB embarqué (Kitchensink seulement)"
+  dotnet build src/Kitchensink/Kitchensink.csproj -c Release -p:Platform="$plat" \
+    -p:DebugType=embedded -p:FixtureVariant=embedded -nologo -v q >/dev/null
+  find src/Kitchensink/bin -name 'Kitchensink.embedded.*.dll' -exec cp {} "$OUT/" \;
+  rm -rf src/*/bin src/*/obj
+done
+
+(cd "$OUT" && sha256sum *.dll *.exe *.pdb > SHA256SUMS)
+if [ -f "$OUT/Kitchensink.release.anycpu.dll" ]; then
+  # ExternalLib.dll doit être à côté sous son vrai nom pour l'exécution
+  T=$(mktemp -d); cp "$OUT"/Kitchensink.release.anycpu.* "$T/"; cp "$OUT/ExternalLib.release.anycpu.dll" "$T/ExternalLib.dll"
+  echo "Smoke test :" && { DOTNET_ROLL_FORWARD=Major dotnet "$T/Kitchensink.release.anycpu.dll" | tail -1 || echo "(échec du smoke test, binaires quand même générés)"; }
+  rm -rf "$T"
+fi
 ls -la "$OUT"

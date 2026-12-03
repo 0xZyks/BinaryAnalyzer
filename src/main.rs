@@ -6,7 +6,7 @@
 /*   By: tsignori@student.42perpignan.fr            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 21:43:42 by tsignori          #+#    #+#             */
-/*   Updated: 2026/12/03 23:15:24 by tsignori         ###   ########.fr       */
+/*   Updated: 2026/12/04 00:36:22 by tsignori         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,18 +20,23 @@ use core::{
     }
 };
 
-use pe::{
-    layouts::{
-        dos_header,
-    },
-};
-
 use std::{
     fs,
     env::args,
     path::Path,
     process::{
         exit,
+    },
+};
+
+use pe::{
+    layouts::{
+        dos_header,
+        pe_signature,
+        file_header,
+        is_32_or_64,
+        optional_header_32,
+        optional_header_64,
     },
 };
 
@@ -49,13 +54,35 @@ fn main() {
     let dos = parse_part(&bytes, 0, "DOS Header", dos_header::LAYOUT).expect("DOS Header illisible");
 
     let e_lfanew = dos.get_usize(dos_header::E_LFANEW).expect("e_lfanew is missing");
-    println!("e_lfanew: {:#X}", e_lfanew);
 
     println!("-------------------");
     for (name, value) in &dos.fields {
-        println!("{:<12} {:?}", name, value);
+        println!("{:<12}: {:?}", name, value);
     }
+
+    let sig = parse_part(&bytes, e_lfanew, "PE Signature", pe_signature::LAYOUT).expect("PE Sig doesn't exist");
     println!("-------------------");
+    for (name, value) in &sig.fields {
+        println!("{:<12}: {:?}", name, value);
+    }
+
+    let file_header = parse_part(&bytes, e_lfanew + 0x04, "File Header", file_header::LAYOUT).expect("File Header is missing");
+    println!("-------------------");
+    for (name, value) in &file_header.fields {
+        println!("{:<24}: {:?}", name, value);
+    }
+
+    let is_32_or_64 = parse_part(&bytes, e_lfanew + 0x18, "PE 32/32+", is_32_or_64::LAYOUT).expect("No Magic Found");
+    let magic32_64 = is_32_or_64.get_usize(is_32_or_64::MAGIC).expect("Magic is missing");
+    let opt_header = if magic32_64 == 0x10B {
+        parse_part(&bytes, e_lfanew + 0x18,  "Optional Header", optional_header_32::LAYOUT).expect("Optional Header is missing")
+    } else {
+        parse_part(&bytes, e_lfanew + 0x18,  "Optional Header", optional_header_64::LAYOUT).expect("Optional Header is missing")
+    };
+    println!("-------------------");
+    for (name, value) in &opt_header.fields {
+        println!("{:<32}: {:?}", name, value);
+    }
 }
 
 /*

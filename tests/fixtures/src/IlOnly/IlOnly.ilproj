@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk.IL/8.0.0">
+  <!-- Assemblé avec l'ilasm CoreCLR (paquet NuGet), plus besoin de Mono.
+       Le SDK IL ignore PlatformTarget : on traduit la plateforme en options ilasm. -->
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <DebugType>none</DebugType>
+    <IlasmFlags Condition="'$(PlatformTarget)' == 'x64'">-PE64 -X64</IlasmFlags>
+    <IlasmFlags Condition="'$(PlatformTarget)' == 'x86'">-FLAGS=3</IlasmFlags> <!-- ILONLY | 32BITREQUIRED -->
+  </PropertyGroup>
+</Project>

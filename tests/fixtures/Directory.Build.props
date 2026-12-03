@@ -1,0 +1,18 @@
+<Project>
+  <!--
+    Commun à tous les projets de fixtures.
+    Choix de l'archi : dotnet build -p:Platform=x64   (ou x86, AnyCPU)
+      AnyCPU -> PE32, ILONLY                  (Machine = I386)
+      x86    -> PE32, ILONLY | 32BITREQUIRED  (Machine = I386)
+      x64    -> PE32+, ILONLY                 (Machine = AMD64)
+  -->
+  <PropertyGroup>
+    <Platforms>AnyCPU;x64;x86</Platforms>
+    <Platform Condition="'$(Platform)' == ''">AnyCPU</Platform>
+    <PlatformTarget Condition="'$(Platform)' == 'x64' Or '$(Platform)' == 'x86'">$(Platform)</PlatformTarget>
+    <PlatformTarget Condition="'$(PlatformTarget)' == ''">AnyCPU</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <Deterministic>true</Deterministic>
+    <!-- Sorties : src/<Projet>/bin/<Platform>/<Configuration>/<tfm>/ -->
+  </PropertyGroup>
+</Project>

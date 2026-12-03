@@ -8,5 +8,7 @@
     <!-- Strong-name signing -> AssemblyRef avec PublicKeyToken côté Kitchensink -->
     <SignAssembly>true</SignAssembly>
     <AssemblyOriginatorKeyFile>../ExternalLib.snk</AssemblyOriginatorKeyFile>
+    <!-- Dépendance de Kitchensink : garde son nom de fichier (cf. Directory.Build.targets) -->
+    <FixtureKeepFileName>true</FixtureKeepFileName>
   </PropertyGroup>
 </Project>
