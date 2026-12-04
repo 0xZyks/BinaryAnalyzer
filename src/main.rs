@@ -6,12 +6,13 @@
 /*   By: tsignori@student.42perpignan.fr            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 21:43:42 by tsignori          #+#    #+#             */
-/*   Updated: 2026/12/04 16:10:31 by tsignori         ###   ########.fr       */
+/*   Updated: 2026/12/04 21:47:16 by tsignori         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 mod core;
 mod pe;
+mod dotnet;
 
 use std::{
     fs,
@@ -22,7 +23,7 @@ use std::{
     },
 };
 
-use crate::pe::PeFile;
+use crate::{dotnet::DotNetFile, pe::PeFile};
 
 fn main() {
     let args: Vec<String> = args().collect();
@@ -41,4 +42,7 @@ fn main() {
     });
 
     pe.display();
+
+    let dotnet = DotNetFile::from_pe(&pe).expect("No CLI Header Found");
+    dotnet.display();
 }

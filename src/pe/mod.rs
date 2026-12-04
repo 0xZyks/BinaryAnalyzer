@@ -6,7 +6,7 @@
 /*   By: tsignori@student.42perpignan.fr            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 13:49:35 by tsignori          #+#    #+#             */
-/*   Updated: 2026/12/04 16:09:52 by tsignori         ###   ########.fr       */
+/*   Updated: 2026/12/04 20:53:30 by tsignori         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,11 +25,8 @@ use crate::pe::layouts::{
 
 use crate::core::{
     display::{
-        display_dos,
-        display_sections,
-        display_data_dirs,
-        display_opt_header,
-        display_file_header,
+        display_part,
+        display_parts,
     },
     part::{
         parse_part,
@@ -54,7 +51,7 @@ impl PeFile {
         let dos_header = parse_part(&data, 0, "DOS Header", dos_header::LAYOUT).expect("DOS Header illisible");
         let e_lfanew = dos_header.get_usize(dos_header::E_LFANEW).expect("e_lfanew is missing");
 
-        let pe_sig: Part = parse_part(&data, e_lfanew, "PE Signature", pe_signature::LAYOUT).expect("PE Sig doesn't exist");
+        let _pe_sig: Part = parse_part(&data, e_lfanew, "PE Signature", pe_signature::LAYOUT).expect("PE Sig doesn't exist");
 
         let file_header = parse_part(&data, e_lfanew + 0x04, "File Header", file_header::LAYOUT).expect("File Header is missing");
 
@@ -96,11 +93,24 @@ impl PeFile {
     }
 
     pub fn display(&self) {
-        display_dos(&self.dos_header);
-        display_file_header(&self.file_header);
-        display_opt_header(&self.optional_header);
-        display_data_dirs(&self.data_directories);
-        display_sections(&self.sections, &self.data);
+        let data = &self.data;
+
+        display_part(&self.dos_header, data, None, &[]);
+        display_part(&self.file_header, data, None, &[]);
+        display_part(&self.optional_header, data, None, &[]);
+
+        display_parts(&self.data_directories, data, &[], |i, _| {
+            format!("[{}] {}", i + 1, DIRECTORY_NAMES[i])
+        });
+
+        display_parts(&self.sections, data, &[section_header::SECTION_NAME.name], |_, section| {
+            let name = section
+                .get(section_header::SECTION_NAME)
+                .and_then(|v| v.as_bytes(data))
+                .map(|raw| String::from_utf8_lossy(raw).trim_end_matches('\0').to_string())
+                .unwrap_or_else(|| "?".to_string());
+            format!("Section {}", name)
+        });
     }
 }
 

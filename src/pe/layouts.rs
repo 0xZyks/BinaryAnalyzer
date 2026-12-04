@@ -6,7 +6,7 @@
 /*   By: tsignori@student.42perpignan.fr            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/03 22:35:44 by tsignori          #+#    #+#             */
-/*   Updated: 2026/12/04 14:01:35 by tsignori         ###   ########.fr       */
+/*   Updated: 2026/12/04 22:07:20 by tsignori         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -177,16 +177,34 @@ layout!(cli_header, size = 72, {
     field!(MD_SIZE, "MetaDataSize", 0x0C, Kind::Dword),
     field!(FLAGS, "Flags", 0x10, Kind::Dword),
     field!(ENTRYPOINT_TOKEN, "EntryPointToken", 0x14, Kind::Dword),
-    field!(RSRCS_RVA, "RessourcesRVA", 0x18, Kind::Dword),
-    field!(RSRCS_SIZE, "RessourcesSize", 0x1C, Kind::Dword),
+    field!(RSRCS_RVA, "ResourcesRVA", 0x18, Kind::Dword),
+    field!(RSRCS_SIZE, "ResourcesSize", 0x1C, Kind::Dword),
     field!(STRONG_NAME_SIG_RVA, "StrongNameSignatureRVA", 0x20, Kind::Dword),
     field!(STRONG_NAME_SIG_SIZE, "StrongNameSignatureSize", 0x24, Kind::Dword),
     field!(CODE_MANAGER_TABLE_RVA, "CodeManagerTableRVA", 0x28, Kind::Dword),
     field!(CODE_MANAGER_TAVLE_SIZE, "CodeManagerTableSize", 0x2C, Kind::Dword),
     field!(VTABLE_FIXUPS_RVA, "VTableFixupsRVA", 0x30, Kind::Dword),
     field!(VTABLE_FIXUPS_SIZE, "VTableFixupsSize", 0x34, Kind::Dword),
-    field!(EXPORT_ADDR_TABLE_JMP_RVA, "ExportAddressTableJumpRVA", 0x38, Kind::Dword),
+    field!(EXPORT_ADDR_TABLE_JMP_RVA, "ExportAddressTableJumpsRVA", 0x38, Kind::Dword),
     field!(EXPORT_ADDR_TABLE_JMP_SIZE, "ExportAddressTableJumpSize", 0x3C, Kind::Dword),
     field!(MANAGED_NATICE_HDR_RVA, "ManagedNativeHeaderRVA", 0x40, Kind::Dword),
     field!(MANAGED_NATICE_HDR_SIZE, "ManagedNativeHeaderSize", 0x44, Kind::Dword),
+});
+
+layout!(metadata_root, size = 16, {
+    field!(SIGNATURE, "Signature", 0x00, Kind::Dword),
+    field!(MAJOR_VERSION, "MajorVersion", 0x04, Kind::Word),
+    field!(MINOR_VERSION, "MinorVersion", 0x06, Kind::Word),
+    field!(RESERVED, "Reserved", 0x08, Kind::Dword),
+    field!(LENGTH, "Length", 0xC, Kind::Dword),
+});
+
+layout!(metadata_root_tail, size = 4, {
+    field!(FLAGS, "Flags", 0x00, Kind::Word),
+    field!(STREAMS, "Streams", 0x02, Kind::Word),
+});
+
+layout!(stream_header, size = 8, {
+    field!(OFFSET, "Offset", 0x00, Kind::Dword),
+    field!(STREAM_SIZE, "Size", 0x04, Kind::Dword),
 });

@@ -6,9 +6,16 @@
 /*   By: tsignori@student.42perpignan.fr            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/03 21:17:22 by tsignori          #+#    #+#             */
-/*   Updated: 2026/12/04 16:11:57 by tsignori         ###   ########.fr       */
+/*   Updated: 2026/12/04 20:47:14 by tsignori         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
+
+use core::fmt;
+use std::{
+    fmt::{
+        Display,
+    }
+};
 
 use crate::core::reader::{
     read_u8,
@@ -82,6 +89,18 @@ impl Value {
         match self {
             Value::Bytes { offset, len } => data.get(offset..offset + len),
             _ => None
+        }
+    }
+}
+
+impl Display for Value {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            Value::Byte(v)  => write!(f, "{:#04X}", v),    // 0x30
+            Value::Word(v)  => write!(f, "{:#06X}", v),    // 0x5A4D
+            Value::Dword(v) => write!(f, "{:#010X}", v),   // 0x00000080
+            Value::Qword(v) => write!(f, "{:#018X}", v),   // 0x0000000140000000
+            Value::Bytes { offset, len } => write!(f, "[{} octets @ {:#X}]", len, offset),
         }
     }
 }

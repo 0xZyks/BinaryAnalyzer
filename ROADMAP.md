@@ -305,6 +305,35 @@ Champs de headers à exploiter en natif : `Machine`, `Characteristics`, `Address
 
 ---
 
+## Bonus — Détection du code natif dans un assembly .NET
+
+Objectif : répondre à « ce binaire .NET contient-il du code natif, et où ? ». Les décompilateurs (ILSpy, dnSpy) montrent l'IL, alors que c'est parfois du code natif qui s'exécute.
+
+À faire après les étapes 7 et 8 (les VTableFixups contiennent des tokens, qu'on ne sait résoudre qu'avec les tables).
+
+| Indice | Où le lire | Ce que ça signale |
+|---|---|---|
+| Flag `ILONLY` absent | CLI header, `Flags` (`0x1`) | L'assembly contient autre chose que de l'IL (C++/CLI, mixte) |
+| `ManagedNativeHeader` non nul | CLI header | Code ReadyToRun : méthodes précompilées en natif, à côté de l'IL. Le natif peut diverger de l'IL sur un binaire trafiqué |
+| `VTableFixups` non nul | CLI header | Assembly mixte C++/CLI, ou DLL .NET qui exporte des fonctions natives (DllExport) |
+| Export Table non vide | Data Directory index 0 | Exports natifs d'une DLL .NET |
+| `CodeManagerTable` / `ExportAddressTableJumps` non nuls | CLI header | Réservés, toujours à 0 : une valeur non nulle signale un binaire anormal |
+
+**Étapes :**
+1. Signaler les indices ci-dessus dans le dump (simples lectures de champs déjà parsés)
+2. Parser les VTableFixups : tableau d'entrées `RVA` (DWORD), `Count` (WORD), `Type` (WORD), qui pointent vers des tokens de méthodes
+3. Parser le header ReadyToRun et lister les méthodes précompilées
+
+**À lire :**
+- ECMA-335 §II.25.3.3 — CLI header et ses sous-sections (flags, VTableFixups)
+- [Format ReadyToRun (dépôt dotnet/runtime)](https://github.com/dotnet/runtime/blob/main/docs/design/coreclr/botr/readytorun-format.md)
+
+**Livrable :**
+- [ ] Le dump affiche une section « Code natif » avec les indices trouvés
+- [ ] Liste des VTableFixups et des méthodes ReadyToRun sur un binaire de test (build avec `PublishReadyToRun=true`)
+
+---
+
 ## Et ensuite (.NET)
 
 1. Signatures (types des champs et des méthodes) — ECMA-335 §II.23.2
