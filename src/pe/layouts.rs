@@ -6,7 +6,7 @@
 /*   By: tsignori@student.42perpignan.fr            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/03 22:35:44 by tsignori          #+#    #+#             */
-/*   Updated: 2026/12/04 01:29:24 by tsignori         ###   ########.fr       */
+/*   Updated: 2026/12/04 14:01:35 by tsignori         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -97,8 +97,8 @@ layout!(optional_header_32, size = 96, {
     field!(BASE_OF_CODE, "BaseOfCode", 0x14, Kind::Dword),
     field!(BASE_OF_DATA, "BaseOfData", 0x18, Kind::Dword),
     field!(IMAGE_BASE, "ImageBase", 0x1C, Kind::Dword),
-    field!(SECTION_ALIGNEMENT, "SectionAlignement",0x20, Kind::Dword),
-    field!(FILE_ALIGNEMENT, "FileAlignement", 0x24, Kind::Dword),
+    field!(SECTION_ALIGNMENT, "SectionAlignment",0x20, Kind::Dword),
+    field!(FILE_ALIGNMENT, "FileAlignment", 0x24, Kind::Dword),
     field!(MAJOR_OS_VERSION, "MajorOperatingSystemVersion", 0x28, Kind::Word),
     field!(MINOR_OS_VERSION, "MinorOperatingSystemVersion", 0x2A, Kind::Word),
     field!(MAJOR_IMG_VERSION, "MajorImageVersion", 0x2C, Kind::Word),
@@ -157,9 +157,9 @@ layout!(data_directory, size = 8, {
 });
 
 layout!(section_header, size = 40, {
-    field!(SECTION_NAME, "NAME", 0x00, Kind::Bytes(8)),
+    field!(SECTION_NAME, "Name", 0x00, Kind::Bytes(8)),
     field!(VIRTUAL_SIZE, "VirtualSize", 0x08, Kind::Dword),
-    field!(VIRTUAL_ADDRESS, "VirtualAddresse", 0x0C, Kind::Dword),
+    field!(VIRTUAL_ADDRESS, "VirtualAddress", 0x0C, Kind::Dword),
     field!(SIZEOF_RAW_DATA, "SizeOfRawData", 0x10, Kind::Dword),
     field!(PTR_TO_RAW_DATA, "PointerToRawData", 0x14, Kind::Dword),
     field!(PTR_TO_RELOCS, "PointerToRelocations", 0x18, Kind::Dword),
@@ -167,4 +167,26 @@ layout!(section_header, size = 40, {
     field!(NUM_OF_RELOCS, "NumberOfRelocations", 0x20, Kind::Word),
     field!(NUM_OF_LINE_NUMS, "NumberOfLinenumbers", 0x22, Kind::Word),
     field!(CHARACTERISTICS, "Characteristics", 0x24, Kind::Dword),
+});
+
+layout!(cli_header, size = 72, {
+    field!(CB, "cb", 0x00, Kind::Dword),
+    field!(MAJOR_RUNTIME_VERSION, "MajorRuntimeVersion", 0x04,  Kind::Word),
+    field!(MINOR_RUNTIME_VERSION, "MinorRuntimeVersion", 0x06, Kind::Word),
+    field!(MD_RVA, "MetaDataRVA", 0x08, Kind::Dword),
+    field!(MD_SIZE, "MetaDataSize", 0x0C, Kind::Dword),
+    field!(FLAGS, "Flags", 0x10, Kind::Dword),
+    field!(ENTRYPOINT_TOKEN, "EntryPointToken", 0x14, Kind::Dword),
+    field!(RSRCS_RVA, "RessourcesRVA", 0x18, Kind::Dword),
+    field!(RSRCS_SIZE, "RessourcesSize", 0x1C, Kind::Dword),
+    field!(STRONG_NAME_SIG_RVA, "StrongNameSignatureRVA", 0x20, Kind::Dword),
+    field!(STRONG_NAME_SIG_SIZE, "StrongNameSignatureSize", 0x24, Kind::Dword),
+    field!(CODE_MANAGER_TABLE_RVA, "CodeManagerTableRVA", 0x28, Kind::Dword),
+    field!(CODE_MANAGER_TAVLE_SIZE, "CodeManagerTableSize", 0x2C, Kind::Dword),
+    field!(VTABLE_FIXUPS_RVA, "VTableFixupsRVA", 0x30, Kind::Dword),
+    field!(VTABLE_FIXUPS_SIZE, "VTableFixupsSize", 0x34, Kind::Dword),
+    field!(EXPORT_ADDR_TABLE_JMP_RVA, "ExportAddressTableJumpRVA", 0x38, Kind::Dword),
+    field!(EXPORT_ADDR_TABLE_JMP_SIZE, "ExportAddressTableJumpSize", 0x3C, Kind::Dword),
+    field!(MANAGED_NATICE_HDR_RVA, "ManagedNativeHeaderRVA", 0x40, Kind::Dword),
+    field!(MANAGED_NATICE_HDR_SIZE, "ManagedNativeHeaderSize", 0x44, Kind::Dword),
 });
