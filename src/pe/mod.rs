@@ -6,7 +6,7 @@
 /*   By: tsignori@student.42perpignan.fr            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 13:49:35 by tsignori          #+#    #+#             */
-/*   Updated: 2026/12/04 15:27:57 by tsignori         ###   ########.fr       */
+/*   Updated: 2026/12/04 16:09:52 by tsignori         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,10 +23,18 @@ use crate::pe::layouts::{
         cli_header,
 };
 
-use crate::core::part::{
-    FieldDef,
-    Part,
-    parse_part,
+use crate::core::{
+    display::{
+        display_dos,
+        display_sections,
+        display_data_dirs,
+        display_opt_header,
+        display_file_header,
+    },
+    part::{
+        parse_part,
+        Part,
+    }
 };
 
 pub mod layouts;
@@ -86,6 +94,14 @@ impl PeFile {
         }
         None
     }
+
+    pub fn display(&self) {
+        display_dos(&self.dos_header);
+        display_file_header(&self.file_header);
+        display_opt_header(&self.optional_header);
+        display_data_dirs(&self.data_directories);
+        display_sections(&self.sections, &self.data);
+    }
 }
 
 fn parse_opt_header(bytes: &[u8], offset: usize) -> Option<(Part, usize, usize)> {
@@ -106,7 +122,6 @@ fn parse_opt_header(bytes: &[u8], offset: usize) -> Option<(Part, usize, usize)>
 }
 
 fn parse_data_directories(bytes: &[u8], offset: usize, count: usize) -> Option<Vec<Part>> {
-    //let dirs_offset = e_lfanew + 0x18 + opt_size; -> Calc Offset
     Some((0..count.min(16))
         .map(|i| parse_part(&bytes, offset + i * data_directory::SIZE, "Data Directory", data_directory::LAYOUT))
         .collect::<Option<Vec<_>>>()
