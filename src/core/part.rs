@@ -6,7 +6,7 @@
 /*   By: tsignori@student.42perpignan.fr            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/03 21:17:22 by tsignori          #+#    #+#             */
-/*   Updated: 2026/12/03 22:34:34 by tsignori         ###   ########.fr       */
+/*   Updated: 2026/12/04 14:48:59 by tsignori         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -108,9 +108,4 @@ pub fn parse_part(data: &[u8], base: usize, name: &'static str, layout: &[FieldD
         fields.push((def.name, val));
     }
     Some(Part { name, offset: base, fields })
-}
-
-pub mod file_header {
-    pub const SIZE: usize = 40;
-    // ...
 }
