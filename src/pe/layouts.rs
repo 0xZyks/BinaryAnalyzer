@@ -6,7 +6,7 @@
 /*   By: tsignori@student.42perpignan.fr            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/03 22:35:44 by tsignori          #+#    #+#             */
-/*   Updated: 2026/12/04 00:22:59 by tsignori         ###   ########.fr       */
+/*   Updated: 2026/12/04 01:29:24 by tsignori         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,6 +14,12 @@ use crate::core::part::{
     FieldDef,
     Kind,
 };
+
+pub const DIRECTORY_NAMES: [&str; 16] = [
+    "Export", "Import", "Resource", "Exception", "Certificate", "Base Relocation",
+    "Debug", "Architecture", "Global Ptr", "TLS", "Load Config", "Bound Import",
+    "IAT", "Delay Import", "CLR Runtime Header", "Reserved",
+];
 
 macro_rules! layout {
     (
@@ -143,4 +149,22 @@ layout!(optional_header_64, size = 112, {
     field!(SIZEOF_HEAP_COMMIT, "SizeOfHeapCommit", 0x60, Kind::Qword),
     field!(LOADER_FLAGS, "LoaderFlags", 0x68, Kind::Dword),
     field!(RVA_NUM_AND_SIZES, "NumberOfRvaAndSizes", 0x6C, Kind::Dword),
+});
+
+layout!(data_directory, size = 8, {
+    field!(VIRTUAL_ADDRESS, "VirtualAddress", 0x00, Kind::Dword),
+    field!(DATA_SIZE, "Size", 0x04, Kind::Dword),
+});
+
+layout!(section_header, size = 40, {
+    field!(SECTION_NAME, "NAME", 0x00, Kind::Bytes(8)),
+    field!(VIRTUAL_SIZE, "VirtualSize", 0x08, Kind::Dword),
+    field!(VIRTUAL_ADDRESS, "VirtualAddresse", 0x0C, Kind::Dword),
+    field!(SIZEOF_RAW_DATA, "SizeOfRawData", 0x10, Kind::Dword),
+    field!(PTR_TO_RAW_DATA, "PointerToRawData", 0x14, Kind::Dword),
+    field!(PTR_TO_RELOCS, "PointerToRelocations", 0x18, Kind::Dword),
+    field!(PTR_TO_LINE_NUMS, "PointerToLinenumbers", 0x1C, Kind::Dword),
+    field!(NUM_OF_RELOCS, "NumberOfRelocations", 0x20, Kind::Word),
+    field!(NUM_OF_LINE_NUMS, "NumberOfLinenumbers", 0x22, Kind::Word),
+    field!(CHARACTERISTICS, "Characteristics", 0x24, Kind::Dword),
 });

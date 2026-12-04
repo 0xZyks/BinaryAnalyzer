@@ -6,7 +6,7 @@
 /*   By: tsignori@student.42perpignan.fr            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 21:43:42 by tsignori          #+#    #+#             */
-/*   Updated: 2026/12/04 00:36:22 by tsignori         ###   ########.fr       */
+/*   Updated: 2026/12/04 01:45:25 by tsignori         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,6 +16,7 @@ mod pe;
 use core::{
     reader,
     part::{
+        Part,
         parse_part,
     }
 };
@@ -31,14 +32,18 @@ use std::{
 
 use pe::{
     layouts::{
+        DIRECTORY_NAMES,
         dos_header,
         pe_signature,
         file_header,
         is_32_or_64,
         optional_header_32,
         optional_header_64,
+        section_header,
     },
 };
+
+use crate::pe::layouts::data_directory;
 
 fn main() {
     let args: Vec<String> = args().collect();
@@ -74,14 +79,47 @@ fn main() {
 
     let is_32_or_64 = parse_part(&bytes, e_lfanew + 0x18, "PE 32/32+", is_32_or_64::LAYOUT).expect("No Magic Found");
     let magic32_64 = is_32_or_64.get_usize(is_32_or_64::MAGIC).expect("Magic is missing");
-    let opt_header = if magic32_64 == 0x10B {
-        parse_part(&bytes, e_lfanew + 0x18,  "Optional Header", optional_header_32::LAYOUT).expect("Optional Header is missing")
-    } else {
-        parse_part(&bytes, e_lfanew + 0x18,  "Optional Header", optional_header_64::LAYOUT).expect("Optional Header is missing")
+
+    let (opt_layout, opt_size, rva_count_field) = match magic32_64 {
+        0x10B => (optional_header_32::LAYOUT, optional_header_32::SIZE, optional_header_32::RVA_NUM_AND_SIZES),
+        0x20B => (optional_header_64::LAYOUT, optional_header_64::SIZE, optional_header_64::RVA_NUM_AND_SIZES),
+        _ => {
+            eprintln!("Unknown Magic: {:#X}", magic32_64);
+            exit(1);
+        }
     };
+    let opt_header = parse_part(&bytes, e_lfanew + 0x18, "Optional Header", opt_layout).expect("Optional Header is missung");
     println!("-------------------");
     for (name, value) in &opt_header.fields {
         println!("{:<32}: {:?}", name, value);
+    }
+
+    let count = opt_header.get_usize(rva_count_field).expect("...");
+    let dirs_offset = e_lfanew + 0x18 + opt_size;
+    let data_dirs: Vec<Part> = (0..count.min(16))
+        .map(|i| parse_part(&bytes, dirs_offset + i * data_directory::SIZE, "Data Directory", data_directory::LAYOUT))
+        .collect::<Option<Vec<_>>>()
+        .expect("Data Directories are missing");
+    println!("-------------------");
+    for (i, dir) in data_dirs.iter().enumerate() {
+        println!("\t--- [{}] - {}", i + 1, DIRECTORY_NAMES[i]);
+        for (name, value) in &dir.fields {
+            println!("{:<32}: {:?}", name, value);
+        }
+    }
+
+    let sections_offset = e_lfanew + 0x18 + file_header.get_usize(file_header::OPT_HEADER_SIZE).expect("...");
+    let sections: Vec<Part> = (0..file_header.get_usize(file_header::NUMBER_OF_SECTIONS).expect("..."))
+        .map(|i| parse_part(&bytes, sections_offset + i * section_header::SIZE, "Section Header", section_header::LAYOUT))
+        .collect::<Option<Vec<_>>>()
+        .expect("Section Header is missing");
+
+    println!("-------------------");
+    for (i, section) in sections.iter().enumerate() {
+        println!("\t--- Section n.{}", i);
+        for (name, value) in &section.fields {
+            println!("{:<32}: {:?}", name, value);
+        }
     }
 }
 
